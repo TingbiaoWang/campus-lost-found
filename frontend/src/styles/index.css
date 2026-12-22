@@ -48,17 +48,11 @@ p {
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 12px;
-  background: #ffffff24;
-  color: white;
-  font-size: 25px;
-  border: 1px solid #ffffff36;
+  flex-shrink: 0;
 }
 .brand-mark.large {
-  width: 58px;
-  height: 58px;
-  font-size: 33px;
-  border-radius: 15px;
+  width: 82px;
+  height: 82px;
 }
 .login-screen {
   min-height: 100vh;
@@ -398,30 +392,11 @@ p {
   border-color: #ffffff19;
 }
 .art-symbol {
-  width: 108px;
-  height: 108px;
+  position: relative;
+  width: 128px;
+  height: 128px;
   display: grid;
   place-items: center;
-  background: #ffffff22;
-  border: 1px solid #ffffff50;
-  border-radius: 28px;
-  box-shadow: 0 10px 35px #4a3c9a2b;
-  transform: rotate(-11deg);
-  font-size: 64px;
-}
-.art-chip {
-  position: absolute;
-  right: 69px;
-  bottom: 8px;
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  color: #6f62d2;
-  background: #fff;
-  border: 3px solid #b4a9f1;
-  border-radius: 50%;
-  font-size: 25px;
 }
 .stats-grid {
   display: grid;

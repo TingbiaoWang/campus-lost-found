@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus'
 import { Search, Location, CircleCheck, User, Lock } from '@element-plus/icons-vue'
 import { signIn } from '../stores/session'
 import { authApi } from '../api/auth'
+import BrandLogo from '../components/common/BrandLogo.vue'
 import { USERNAME_MAX_LENGTH, validateUsername } from '../utils/username'
 
 const router = useRouter()
@@ -112,7 +113,7 @@ async function submit() {
     <div class="login-shell">
       <section class="login-brand">
         <div class="brand-mark large">
-          <el-icon><Search /></el-icon>
+          <BrandLogo />
         </div>
         <div class="login-brand-content">
           <h1>校园失物<br />招领系统</h1>
