@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS sys_user (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL,
+    password_hash VARCHAR(100) NOT NULL,
+    display_name VARCHAR(80) NOT NULL,
+    email VARCHAR(150) DEFAULT NULL,
+    role VARCHAR(16) NOT NULL DEFAULT 'USER',
+    enabled TINYINT(1) NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_sys_user_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS registration_email_code (
+    email VARCHAR(150) NOT NULL,
+    code_hash VARCHAR(100) DEFAULT NULL,
+    sent_at DATETIME(3) DEFAULT NULL,
+    expires_at DATETIME(3) DEFAULT NULL,
+    failed_attempts INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    username: root
+    password: "修改为本机数据库密码"
+  mail:
+    password: "填写3777252553@qq.com的SMTP授权码"
+app:
+  admin:
+    username: admin
+    password: "设置本地初始管理员密码"

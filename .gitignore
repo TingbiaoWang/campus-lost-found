@@ -1,0 +1,17 @@
+# Java
+backend/target/
+backend/config/application-local.yml
+*.class
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+# Local configuration and workspace
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.iml
+*.log
+runtime/
