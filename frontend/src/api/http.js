@@ -11,12 +11,13 @@ export async function request(path, options = {}) {
     }
     headers[csrf.headerName] = csrf.token
   }
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  const multipart = options.body instanceof FormData
+  if (options.body !== undefined && !multipart) headers['Content-Type'] = 'application/json'
   const response = await fetch('/api' + path, {
     method,
     headers,
     credentials: 'same-origin',
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body: multipart || options.body === undefined ? options.body : JSON.stringify(options.body),
   })
   const content = response.headers.get('content-type') || ''
   const data = content.includes('application/json') ? await response.json() : null

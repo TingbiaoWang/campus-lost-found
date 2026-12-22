@@ -1,0 +1,277 @@
+<script setup>
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { Plus, Close } from '@element-plus/icons-vue'
+import { dictionariesApi } from '../../api/dictionaries'
+import { reportsApi, photoUrl } from '../../api/reports'
+import { locationOptions } from '../../config/reports'
+
+const route = useRoute()
+const router = useRouter()
+const editId = computed(() => (route.query.id ? Number(route.query.id) : null))
+const categories = ref([])
+const locations = ref([])
+const loading = ref(true)
+const saving = ref(false)
+const retained = ref([])
+const uploads = ref([])
+const form = reactive({
+  type: route.query.type === 'FOUND' ? 'FOUND' : 'LOST',
+  title: '',
+  categoryId: null,
+  locationId: null,
+  occurredAt: '',
+  color: '',
+  brand: '',
+  description: '',
+  privateFeature: '',
+})
+const maxNewPhotos = computed(() => 5 - retained.value.length)
+
+function fileChanged(file, list) {
+  if (!['image/jpeg', 'image/png'].includes(file.raw?.type) || file.raw.size > 10 * 1024 * 1024) {
+    uploads.value = list.filter((item) => item.uid !== file.uid)
+    ElMessage.warning('请选择10MB以内的 JPEG 或 PNG 图片')
+    return
+  }
+  uploads.value = list
+}
+function exceed() {
+  ElMessage.warning('最多上传5张图片')
+}
+onMounted(async () => {
+  try {
+    const [categoryResult, locationResult] = await Promise.all([
+      dictionariesApi.list('CATEGORY'),
+      dictionariesApi.list('LOCATION'),
+    ])
+    categories.value = categoryResult
+    locations.value = locationOptions(locationResult)
+    if (editId.value) {
+      const data = await reportsApi.detail(editId.value)
+      Object.keys(form).forEach((key) => {
+        form[key] = data[key] ?? ''
+      })
+      retained.value = [...data.photoIds]
+      if (!categories.value.some((item) => item.id === form.categoryId)) form.categoryId = null
+      if (!locations.value.some((item) => item.id === form.locationId)) form.locationId = null
+    }
+  } catch (error) {
+    ElMessage.error(error.message)
+    router.replace('/my-reports')
+  } finally {
+    loading.value = false
+  }
+})
+async function submit() {
+  if (saving.value) return
+  if (
+    !form.title.trim() ||
+    !form.categoryId ||
+    !form.locationId ||
+    !form.occurredAt ||
+    !form.description.trim()
+  ) {
+    ElMessage.warning('请填写物品名称、类别、地点、时间及描述')
+    return
+  }
+  saving.value = true
+  try {
+    const body = { ...form, retainedPhotoIds: retained.value }
+    const files = uploads.value.map((item) => item.raw).filter(Boolean)
+    if (editId.value) await reportsApi.update(editId.value, body, files)
+    else await reportsApi.create(body, files)
+    ElMessage.success('信息已提交，等待管理员审核')
+    router.push('/my-reports')
+  } catch (error) {
+    ElMessage.error(error.message)
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
+<template>
+  <div>
+    <div class="page-heading">
+      <div>
+        <h1>{{ editId ? '修改发布信息' : '发布信息' }}</h1>
+        <p>填写物品信息，提交审核后将在列表中公开。</p>
+      </div>
+      <el-button @click="router.push('/my-reports')">我的发布</el-button>
+    </div>
+    <section class="surface publish-surface" v-loading="loading">
+      <el-form label-position="top" @submit.prevent="submit">
+        <h2>基本信息</h2>
+        <el-form-item label="信息类型" required
+          ><el-radio-group v-model="form.type"
+            ><el-radio-button label="寻物" value="LOST" /><el-radio-button
+              label="拾物"
+              value="FOUND" /></el-radio-group
+        ></el-form-item>
+        <div class="form-grid">
+          <el-form-item label="物品名称" required
+            ><el-input
+              v-model="form.title"
+              maxlength="100"
+              show-word-limit
+              placeholder="例如黑色无线耳机"
+          /></el-form-item>
+          <el-form-item label="物品类别" required
+            ><el-select v-model="form.categoryId" placeholder="请选择"
+              ><el-option
+                v-for="item in categories"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id" /></el-select
+          ></el-form-item>
+          <el-form-item label="发生地点" required
+            ><el-select v-model="form.locationId" filterable placeholder="请选择校园地点"
+              ><el-option
+                v-for="item in locations"
+                :key="item.id"
+                :label="item.label"
+                :value="item.id" /></el-select
+          ></el-form-item>
+          <el-form-item label="发生时间" required
+            ><el-date-picker
+              v-model="form.occurredAt"
+              type="datetime"
+              value-format="YYYY-MM-DDTHH:mm:ss"
+              placeholder="请选择遗失或拾获时间"
+              :disabled-date="(date) => date.getTime() > Date.now()"
+          /></el-form-item>
+          <el-form-item label="颜色"
+            ><el-input v-model="form.color" maxlength="50" placeholder="选填"
+          /></el-form-item>
+          <el-form-item label="品牌型号"
+            ><el-input v-model="form.brand" maxlength="100" placeholder="选填"
+          /></el-form-item>
+        </div>
+        <el-form-item label="公开描述" required
+          ><el-input
+            v-model="form.description"
+            type="textarea"
+            :rows="4"
+            maxlength="2000"
+            show-word-limit
+            placeholder="描述物品的外观、遗失或拾获情况"
+        /></el-form-item>
+        <el-form-item label="物品照片">
+          <div class="photo-input">
+            <div v-for="id in retained" :key="id" class="retained-photo">
+              <img :src="photoUrl(id)" alt="已上传照片" /><button
+                type="button"
+                aria-label="移除照片"
+                @click="retained = retained.filter((value) => value !== id)"
+              >
+                <el-icon><Close /></el-icon>
+              </button>
+            </div>
+            <el-upload
+              v-model:file-list="uploads"
+              action="#"
+              list-type="picture-card"
+              :auto-upload="false"
+              :limit="maxNewPhotos"
+              accept="image/jpeg,image/png"
+              :on-change="fileChanged"
+              :on-exceed="exceed"
+              :class="{ 'upload-full': uploads.length >= maxNewPhotos }"
+              ><el-icon><Plus /></el-icon
+            ></el-upload>
+          </div>
+          <p class="photo-tip">最多5张，每张10MB以内，支持 JPEG、PNG；请遮挡证件号码等个人信息。</p>
+        </el-form-item>
+        <h2>认领核验</h2>
+        <el-form-item label="私密核验特征"
+          ><el-input
+            v-model="form.privateFeature"
+            type="textarea"
+            :rows="3"
+            maxlength="1000"
+            show-word-limit
+            placeholder="例如特殊划痕、内部配件等，仅本人和管理员可见"
+        /></el-form-item>
+        <el-button
+          type="primary"
+          class="primary-gradient"
+          native-type="submit"
+          :loading="saving"
+          :disabled="loading"
+          >提交审核</el-button
+        ><el-button @click="router.push('/my-reports')">取消</el-button>
+      </el-form>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.publish-surface {
+  max-width: 1000px;
+  padding: 28px;
+}
+h2 {
+  font-size: 16px;
+  margin: 0 0 18px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
+}
+.form-grid :deep(.el-select),
+.form-grid :deep(.el-date-editor) {
+  width: 100%;
+}
+.photo-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+.retained-photo {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+.retained-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.retained-photo button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: 0;
+  background: #20283aca;
+  color: white;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.photo-input :deep(.el-upload--picture-card),
+.photo-input :deep(.el-upload-list__item) {
+  width: 100px;
+  height: 100px;
+}
+.upload-full :deep(.el-upload--picture-card) {
+  display: none;
+}
+.photo-tip {
+  font-size: 12px;
+  color: #8490a5;
+  line-height: 1.6;
+}
+@media (max-width: 760px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

@@ -1,17 +1,31 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowDown, Bell, Expand, Fold, SwitchButton, User } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { groups } from '../config/navigation'
 import { session, signOut } from '../stores/session'
 import BrandLogo from '../components/common/BrandLogo.vue'
+import { refreshUnreadCount, setUnreadCount, unreadCount } from '../stores/notifications'
 
 const route = useRoute()
 const router = useRouter()
 const collapsed = ref(localStorage.getItem('campusSidebar') === 'collapsed')
 const visibleGroups = computed(() =>
   groups.filter((g) => !g.admin || session.user?.role === 'ADMIN'),
+)
+let notificationsTimer
+onMounted(() => {
+  refreshUnreadCount()
+  notificationsTimer = setInterval(refreshUnreadCount, 30000)
+})
+onUnmounted(() => {
+  clearInterval(notificationsTimer)
+  setUnreadCount(0)
+})
+watch(
+  () => route.path,
+  () => refreshUnreadCount(),
 )
 function toggleSidebar() {
   collapsed.value = !collapsed.value
@@ -42,9 +56,16 @@ async function handleCommand(command) {
         </div>
       </router-link>
       <div class="topbar-actions">
-        <el-button text class="topbar-icon" @click="router.push('/messages')" aria-label="站内消息"
-          ><el-icon :size="20"><Bell /></el-icon
-        ></el-button>
+        <el-badge :value="unreadCount" :max="99" :hidden="unreadCount === 0">
+          <el-button
+            text
+            class="topbar-icon"
+            @click="router.push('/messages')"
+            aria-label="站内消息"
+          >
+            <el-icon :size="20"><Bell /></el-icon>
+          </el-button>
+        </el-badge>
         <span class="topbar-divider"></span>
         <el-dropdown trigger="click" @command="handleCommand">
           <button class="account-button">
@@ -105,7 +126,7 @@ async function handleCommand(command) {
             }}</el-breadcrumb-item></el-breadcrumb
           >
         </div>
-        <div class="workspace-content"><router-view /></div>
+        <div class="workspace-content"><router-view :key="route.fullPath" /></div>
       </main>
     </div>
   </div>

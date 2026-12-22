@@ -5,10 +5,31 @@ import Home from '../views/Home.vue'
 import Profile from '../views/Profile.vue'
 import Users from '../views/Users.vue'
 import ModulePage from '../views/ModulePage.vue'
+import ReportList from '../views/report/ReportList.vue'
+import ReportPublish from '../views/report/ReportPublish.vue'
+import ReportManagement from '../views/report/ReportManagement.vue'
+import DictionaryManagement from '../views/report/DictionaryManagement.vue'
+import ReportLogs from '../views/report/ReportLogs.vue'
 import { groups } from '../config/navigation'
 import { session, loadSession } from '../stores/session'
 
-const components = { '/home': Home, '/profile': Profile, '/admin/users': Users }
+const components = {
+  '/home': Home,
+  '/profile': Profile,
+  '/admin/users': Users,
+  '/lost': ReportList,
+  '/found': ReportList,
+  '/publish': ReportPublish,
+  '/my-reports': ReportManagement,
+  '/admin/reviews': ReportManagement,
+  '/admin/dictionaries': DictionaryManagement,
+  '/admin/logs': ReportLogs,
+  '/matches': () => import('../views/matching/MatchingRecommendations.vue'),
+  '/admin/matching': () => import('../views/matching/MatchingRules.vue'),
+  '/claims': () => import('../views/claim/ClaimList.vue'),
+  '/admin/complaints': () => import('../views/claim/ClaimList.vue'),
+  '/messages': () => import('../views/notification/NotificationInbox.vue'),
+}
 const children = groups.flatMap((group) =>
   group.items.map((item) => ({
     path: item.path.slice(1),
