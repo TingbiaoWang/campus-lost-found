@@ -1,6 +1,6 @@
 # 校园失物招领系统
 
-西华师范大学软件工程本科毕业设计。技术路线为 Java 17 + Spring Boot、Vue 3、MySQL，采用前后端分离架构。
+面向校园场景的失物招领系统。技术路线为 Java 17 + Spring Boot、Vue 3、MySQL，采用前后端分离架构。
 
 ## 当前阶段
 
@@ -90,7 +90,7 @@ campus-lost-found/
 │   │   ├── App.vue
 │   │   └── main.js
 │   └── package.json
-├── doc/                             # 开题报告、技术文档
+├── doc/                             # 技术文档
 ├── .editorconfig
 ├── .gitignore
 └── README.md

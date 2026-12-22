@@ -38,7 +38,6 @@ async function handleCommand(command) {
         </div>
         <div>
           <div class="topbar-title">校园失物招领系统</div>
-          <div class="topbar-subtitle">西华师范大学</div>
         </div>
       </router-link>
       <div class="topbar-actions">
@@ -92,7 +91,6 @@ async function handleCommand(command) {
             </el-menu-item>
           </el-menu-item-group>
         </el-menu>
-        <div class="sidebar-bottom" v-if="!collapsed">校园失物招领 · 毕业设计</div>
       </aside>
       <main class="workspace">
         <div class="breadcrumb-bar">

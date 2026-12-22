@@ -15,3 +15,5 @@ frontend/.vite/
 *.iml
 *.log
 runtime/
+# Local reference documents
+doc/*.docx

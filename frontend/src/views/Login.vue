@@ -115,7 +115,6 @@ async function submit() {
           <el-icon><Search /></el-icon>
         </div>
         <div class="login-brand-content">
-          <p class="school-name">西华师范大学</p>
           <h1>校园失物<br />招领系统</h1>
           <p class="brand-subtitle">让每一件遗失的物品，都有回家的机会。</p>
           <div class="login-feature">
