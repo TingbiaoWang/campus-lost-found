@@ -15,16 +15,31 @@ import { session } from '../stores/session'
 import BrandLogo from '../components/common/BrandLogo.vue'
 import { usersApi } from '../api/users'
 import { systemApi } from '../api/system'
+import { reportsApi } from '../api/reports'
+import { matchingApi } from '../api/matching'
+import { dateText, reportTypes } from '../config/reports'
 
 const router = useRouter()
 const connection = ref('检测中')
 const connected = ref(false)
 const userCount = ref(null)
+const reportSummary = ref(null)
+const matchCount = ref(null)
 const stats = computed(() => [
-  { label: '寻物信息', value: '—', icon: Search, color: 'purple' },
-  { label: '拾物信息', value: '—', icon: Box, color: 'blue' },
-  { label: '匹配推荐', value: '—', icon: MagicStick, color: 'orange' },
-  { label: '认领完成', value: '—', icon: CircleCheck, color: 'green' },
+  {
+    label: '寻物信息',
+    value: reportSummary.value?.lostCount ?? '—',
+    icon: Search,
+    color: 'purple',
+  },
+  { label: '拾物信息', value: reportSummary.value?.foundCount ?? '—', icon: Box, color: 'blue' },
+  { label: '匹配推荐', value: matchCount.value ?? '—', icon: MagicStick, color: 'orange' },
+  {
+    label: '认领完成',
+    value: reportSummary.value?.completedCount ?? '—',
+    icon: CircleCheck,
+    color: 'green',
+  },
 ])
 const shortcuts = [
   {
@@ -59,6 +74,16 @@ onMounted(async () => {
       userCount.value = (await usersApi.list({ page: 1, size: 1 })).total
   } catch {
     connection.value = '未连接'
+  }
+  try {
+    reportSummary.value = await reportsApi.summary()
+  } catch {
+    reportSummary.value = null
+  }
+  try {
+    matchCount.value = (await matchingApi.list({ page: 1, size: 1 })).total
+  } catch {
+    matchCount.value = null
   }
 })
 </script>
@@ -136,7 +161,21 @@ onMounted(async () => {
         <h2>近期招领动态</h2>
         <el-button link type="primary" @click="router.push('/found')">查看全部</el-button>
       </div>
-      <el-empty description="业务模块尚未接入数据" :image-size="76" />
+      <el-table v-if="reportSummary?.recentReports.length" :data="reportSummary.recentReports">
+        <el-table-column prop="title" label="物品" min-width="160" />
+        <el-table-column label="类型" width="90"
+          ><template #default="{ row }">{{ reportTypes[row.type] }}</template></el-table-column
+        >
+        <el-table-column prop="locationName" label="地点" min-width="120" />
+        <el-table-column label="发生时间" min-width="150"
+          ><template #default="{ row }">{{ dateText(row.occurredAt) }}</template></el-table-column
+        >
+      </el-table>
+      <el-empty
+        v-else
+        :description="reportSummary ? '暂无公开失物信息' : '暂未获取到数据'"
+        :image-size="76"
+      />
     </section>
   </div>
 </template>

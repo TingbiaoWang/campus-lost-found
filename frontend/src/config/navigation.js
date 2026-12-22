@@ -87,9 +87,9 @@ export const groups = [
       },
       {
         path: '/admin/complaints',
-        title: '举报与争议',
+        title: '认领争议',
         icon: Warning,
-        description: '受理举报和认领争议。',
+        description: '处理认领交接过程中提交的争议。',
       },
       {
         path: '/admin/statistics',
