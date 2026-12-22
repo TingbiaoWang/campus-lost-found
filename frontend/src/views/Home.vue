@@ -12,6 +12,7 @@ import {
   Connection,
 } from '@element-plus/icons-vue'
 import { session } from '../stores/session'
+import BrandLogo from '../components/common/BrandLogo.vue'
 import { usersApi } from '../api/users'
 import { systemApi } from '../api/system'
 
@@ -77,10 +78,7 @@ onMounted(async () => {
         <div class="art-ring ring-one"></div>
         <div class="art-ring ring-two"></div>
         <div class="art-symbol">
-          <el-icon><Search /></el-icon>
-        </div>
-        <div class="art-chip">
-          <el-icon><CircleCheck /></el-icon>
+          <BrandLogo />
         </div>
       </div>
     </section>

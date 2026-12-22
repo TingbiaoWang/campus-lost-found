@@ -79,8 +79,10 @@ campus-lost-found/
 │       │   └── CampusLostFoundApplication.java
 │       └── resources/               # Spring 配置、数据库初始化 SQL
 ├── frontend/
+│   ├── public/                      # 网页标签图标、公共品牌资源
 │   ├── src/
 │   │   ├── api/                     # HTTP 客户端及业务接口
+│   │   ├── components/              # 可复用界面组件
 │   │   ├── config/                  # 导航配置
 │   │   ├── layouts/                 # 通用界面布局
 │   │   ├── router/                  # 路由、权限守卫

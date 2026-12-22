@@ -1,10 +1,11 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowDown, Bell, Expand, Fold, Search, SwitchButton, User } from '@element-plus/icons-vue'
+import { ArrowDown, Bell, Expand, Fold, SwitchButton, User } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { groups } from '../config/navigation'
 import { session, signOut } from '../stores/session'
+import BrandLogo from '../components/common/BrandLogo.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -34,7 +35,7 @@ async function handleCommand(command) {
     <header class="topbar">
       <router-link to="/home" class="topbar-brand">
         <div class="brand-mark">
-          <el-icon><Search /></el-icon>
+          <BrandLogo />
         </div>
         <div>
           <div class="topbar-title">校园失物招领系统</div>
