@@ -90,7 +90,7 @@ public class ReportService {
         return new ReportSummary(
                 reports.count(ReportType.LOST, ReportStatus.PUBLISHED),
                 reports.count(ReportType.FOUND, ReportStatus.PUBLISHED),
-                reports.count(ReportType.FOUND, ReportStatus.COMPLETED),
+                reports.countCompletedFound(),
                 recent.items().stream().map(report -> view(report, false)).toList());
     }
 

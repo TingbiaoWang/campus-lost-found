@@ -95,13 +95,13 @@ export const groups = [
         path: '/admin/statistics',
         title: '数据统计',
         icon: Histogram,
-        description: '分析遗失地点、物品分布和找回效率。',
+        description: '查看待办数据、审核和归还趋势、交接耗时。',
       },
       {
         path: '/admin/archive',
         title: '归档管理',
         icon: Timer,
-        description: '管理到期提醒和自动归档记录。',
+        description: '归档已结束的记录，或恢复到归档前状态。',
       },
       {
         path: '/admin/logs',
