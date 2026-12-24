@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { dictionariesApi } from '../../api/dictionaries'
+import { tableSize } from '../../stores/preferences'
 import { locationOptions } from '../../config/reports'
 
 const type = ref('CATEGORY')
@@ -76,13 +77,13 @@ onMounted(load)
         >添加{{ title }}</el-button
       >
     </div>
-    <section class="surface">
+    <section class="surface data-surface">
       <el-tabs v-model="type" @tab-change="changeTab"
         ><el-tab-pane label="物品类别" name="CATEGORY" /><el-tab-pane
           label="校园地点"
           name="LOCATION"
       /></el-tabs>
-      <el-table v-loading="loading" :data="entries" stripe row-key="id">
+      <el-table v-loading="loading" :data="entries" :size="tableSize" stripe row-key="id">
         <el-table-column prop="id" label="ID" width="90" />
         <el-table-column prop="name" label="名称" min-width="150" />
         <el-table-column v-if="type === 'LOCATION'" prop="label" label="完整地点" min-width="220" />

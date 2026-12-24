@@ -40,8 +40,8 @@ defineEmits(['open'])
 
 <style scoped>
 .report-card {
-  background: white;
-  border: 1px solid #e5e9f2;
+  background: var(--campus-surface);
+  border: 1px solid var(--campus-border);
   border-radius: 12px;
   padding: 0;
   overflow: hidden;
@@ -53,13 +53,13 @@ defineEmits(['open'])
     box-shadow 0.15s;
 }
 .report-card:hover {
-  border-color: #b8ace9;
-  box-shadow: 0 6px 20px #6356ac12;
+  border-color: var(--el-color-primary-light-5);
+  box-shadow: 0 6px 20px #25304612;
 }
 .report-cover {
   position: relative;
-  aspect-ratio: 16/10;
-  background: #f0f2f8;
+  aspect-ratio: 2 / 1;
+  background: var(--campus-soft);
 }
 .report-cover img {
   width: 100%;
@@ -72,11 +72,17 @@ defineEmits(['open'])
   align-content: center;
   height: 100%;
   gap: 8px;
-  color: #9aa5b9;
+  color: var(--campus-muted);
   font-size: 12px;
 }
 .cover-empty .el-icon {
-  font-size: 40px;
+  padding: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--campus-tint);
+  color: var(--campus-accent);
+  font-size: 24px;
 }
 .type-label {
   position: absolute;
@@ -95,7 +101,7 @@ defineEmits(['open'])
 }
 .report-desc {
   font-size: 13px;
-  color: #7d899f;
+  color: var(--campus-muted);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -108,13 +114,13 @@ defineEmits(['open'])
   font-size: 12px;
 }
 .report-meta span {
-  background: #f0edf9;
-  color: #7865b8;
+  background: var(--el-color-primary-light-9);
+  color: var(--campus-accent);
   border-radius: 5px;
   padding: 4px 7px;
 }
 .report-time {
   font-size: 12px;
-  color: #8e99aa;
+  color: var(--campus-muted);
 }
 </style>

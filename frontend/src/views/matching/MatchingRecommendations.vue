@@ -1,13 +1,14 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Refresh } from '@element-plus/icons-vue'
+import { MagicStick, Refresh } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { matchingApi } from '../../api/matching'
 import { session } from '../../stores/session'
 import ReportDetail from '../../components/report/ReportDetail.vue'
 import ClaimApplyDialog from '../../components/claim/ClaimApplyDialog.vue'
 import MatchEvidence from '../../components/matching/MatchEvidence.vue'
+import PanelEmpty from '../../components/common/PanelEmpty.vue'
 
 const router = useRouter()
 const rows = ref([])
@@ -73,7 +74,12 @@ onMounted(load)
       <el-button :icon="Refresh" :loading="refreshing" @click="refresh">刷新推荐</el-button>
     </div>
     <div v-loading="loading" class="matches">
-      <section v-for="match in rows" :key="match.id" class="surface match-card">
+      <section
+        v-for="match in rows"
+        :key="match.id"
+        class="surface match-card"
+        :class="{ priority: match.level === 'PRIORITY' }"
+      >
         <header class="match-heading">
           <div>
             <el-tag type="primary" round
@@ -103,9 +109,13 @@ onMounted(load)
         </div>
         <MatchEvidence :match="match" />
       </section>
-      <section v-if="!rows.length && !loading" class="surface">
-        <el-empty description="暂无符合条件的匹配。发布的信息通过审核后会自动参与匹配。" />
-      </section>
+      <PanelEmpty
+        v-if="!rows.length && !loading"
+        class="match-empty"
+        :icon="MagicStick"
+        title="暂无匹配线索"
+        description="发布的信息通过审核后会自动参与匹配，也可以手动刷新推荐。"
+      />
     </div>
     <div v-if="total > size" class="pagination-bar">
       <el-pagination
@@ -130,19 +140,28 @@ onMounted(load)
 <style scoped>
 .matches {
   display: grid;
-  gap: 16px;
-  min-height: 120px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-height: 84px;
+}
+.match-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  border-inline-start: 3px solid var(--campus-border);
+}
+.match-card.priority {
+  border-inline-start-color: var(--campus-accent);
 }
 .match-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 16px;
 }
 .coverage {
   font-size: 13px;
-  color: #717d94;
+  color: var(--campus-muted);
 }
 .match-heading > div {
   display: flex;
@@ -153,16 +172,16 @@ onMounted(load)
 .match-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 8px;
 }
 .match-pair button {
   display: grid;
   gap: 7px;
   min-width: 0;
-  padding: 15px;
-  border: 1px solid #e7eaf2;
+  padding: 11px 12px;
+  border: 1px solid var(--campus-border);
   border-radius: 8px;
-  background: #f8f9fc;
+  background: var(--campus-soft);
   text-align: left;
   color: inherit;
   cursor: pointer;
@@ -174,9 +193,23 @@ onMounted(load)
 .match-pair button span,
 .match-pair button small {
   font-size: 12px;
-  color: #718096;
+  color: var(--campus-muted);
 }
-@media (max-width: 600px) {
+@container workspace (min-width: 1020px) {
+  .matches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .match-empty,
+  .match-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: min(100%, 820px);
+    justify-self: center;
+  }
+}
+@container workspace (max-width: 600px) {
+  .match-heading {
+    flex-wrap: wrap;
+  }
   .match-pair {
     grid-template-columns: 1fr;
   }

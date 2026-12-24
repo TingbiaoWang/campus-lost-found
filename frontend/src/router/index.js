@@ -12,6 +12,7 @@ import DictionaryManagement from '../views/report/DictionaryManagement.vue'
 import ReportLogs from '../views/report/ReportLogs.vue'
 import { groups } from '../config/navigation'
 import { session, loadSession } from '../stores/session'
+import { preferences } from '../stores/preferences'
 
 const components = {
   '/home': Home,
@@ -46,14 +47,19 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/login', component: Login, meta: { public: true, title: '登录' } },
-    { path: '/', component: Layout, children: [{ path: '', redirect: '/home' }, ...children] },
+    {
+      path: '/',
+      component: Layout,
+      children: [{ path: '', name: 'start', component: Home }, ...children],
+    },
     { path: '/:pathMatch(.*)*', redirect: '/home' },
   ],
 })
 router.beforeEach(async (to) => {
   if (!session.loaded) await loadSession()
-  if (to.meta.public) return session.user ? '/home' : true
+  if (to.meta.public) return session.user ? preferences.startPage : true
   if (!session.user) return { path: '/login', query: { redirect: to.fullPath } }
+  if (to.name === 'start') return preferences.startPage
   if (to.meta.admin && session.user.role !== 'ADMIN') return '/home'
   return true
 })
