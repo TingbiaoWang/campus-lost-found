@@ -17,22 +17,31 @@ const loading = ref(false)
 const saving = ref(false)
 let sequence = 0
 
-watch(open, async (visible) => {
-  const request = ++sequence
-  if (!visible) return
-  proof.value = ''
-  lostReportId.value = props.lostId
-  options.value = []
-  loading.value = true
-  try {
-    const result = await reportsApi.mine({ type: 'LOST', status: 'PUBLISHED', page: 1, size: 100 })
-    if (request === sequence) options.value = result.items
-  } catch (error) {
-    if (request === sequence) ElMessage.error(error.message)
-  } finally {
-    if (request === sequence) loading.value = false
-  }
-})
+watch(
+  open,
+  async (visible) => {
+    const request = ++sequence
+    if (!visible) return
+    proof.value = ''
+    lostReportId.value = props.lostId
+    options.value = []
+    loading.value = true
+    try {
+      const result = await reportsApi.mine({
+        type: 'LOST',
+        status: 'PUBLISHED',
+        page: 1,
+        size: 100,
+      })
+      if (request === sequence) options.value = result.items
+    } catch (error) {
+      if (request === sequence) ElMessage.error(error.message)
+    } finally {
+      if (request === sequence) loading.value = false
+    }
+  },
+  { immediate: true },
+)
 
 async function submit() {
   if (saving.value) return

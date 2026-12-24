@@ -16,18 +16,22 @@ const loading = ref(true)
 const saving = ref(false)
 const retained = ref([])
 const uploads = ref([])
+const useEstimatedTime = ref(false)
 const form = reactive({
   type: route.query.type === 'FOUND' ? 'FOUND' : 'LOST',
   title: '',
   categoryId: null,
   locationId: null,
   occurredAt: '',
+  occurredAtStart: '',
   color: '',
   brand: '',
   description: '',
   privateFeature: '',
 })
 const maxNewPhotos = computed(() => 5 - retained.value.length)
+const isTimeRange = computed(() => form.type === 'LOST' && useEstimatedTime.value)
+const disableFutureDate = (date) => date.getTime() > Date.now()
 
 function fileChanged(file, list) {
   if (!['image/jpeg', 'image/png'].includes(file.raw?.type) || file.raw.size > 10 * 1024 * 1024) {
@@ -53,6 +57,7 @@ onMounted(async () => {
       Object.keys(form).forEach((key) => {
         form[key] = data[key] ?? ''
       })
+      useEstimatedTime.value = Boolean(data.occurredAtStart)
       retained.value = [...data.photoIds]
       if (!categories.value.some((item) => item.id === form.categoryId)) form.categoryId = null
       if (!locations.value.some((item) => item.id === form.locationId)) form.locationId = null
@@ -76,9 +81,25 @@ async function submit() {
     ElMessage.warning('请填写物品名称、类别、地点、时间及描述')
     return
   }
+  if (isTimeRange.value) {
+    if (!form.occurredAtStart || form.occurredAtStart >= form.occurredAt) {
+      ElMessage.warning('请填写遗失时间区间，最早时间必须早于最晚时间')
+      return
+    }
+    const start = Date.parse(form.occurredAtStart + 'Z')
+    const end = Date.parse(form.occurredAt + 'Z')
+    if (end - start > 7 * 24 * 60 * 60 * 1000) {
+      ElMessage.warning('遗失时间区间最长为7天')
+      return
+    }
+  }
   saving.value = true
   try {
-    const body = { ...form, retainedPhotoIds: retained.value }
+    const body = {
+      ...form,
+      occurredAtStart: isTimeRange.value ? form.occurredAtStart : null,
+      retainedPhotoIds: retained.value,
+    }
     const files = uploads.value.map((item) => item.raw).filter(Boolean)
     if (editId.value) await reportsApi.update(editId.value, body, files)
     else await reportsApi.create(body, files)
@@ -134,14 +155,35 @@ async function submit() {
                 :label="item.label"
                 :value="item.id" /></el-select
           ></el-form-item>
-          <el-form-item label="发生时间" required
-            ><el-date-picker
+          <el-form-item v-if="form.type === 'LOST'" label="遗失时间填写方式">
+            <el-radio-group v-model="useEstimatedTime">
+              <el-radio-button :value="false">确定时间</el-radio-button>
+              <el-radio-button :value="true">估计区间</el-radio-button>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item v-if="isTimeRange" label="最早可能遗失时间" required>
+            <el-date-picker
+              v-model="form.occurredAtStart"
+              type="datetime"
+              value-format="YYYY-MM-DDTHH:mm:ss"
+              placeholder="请选择区间起点"
+              :disabled-date="disableFutureDate"
+            />
+          </el-form-item>
+          <el-form-item
+            :label="
+              isTimeRange ? '最晚可能遗失时间' : form.type === 'LOST' ? '遗失时间' : '拾获时间'
+            "
+            required
+          >
+            <el-date-picker
               v-model="form.occurredAt"
               type="datetime"
               value-format="YYYY-MM-DDTHH:mm:ss"
               placeholder="请选择遗失或拾获时间"
-              :disabled-date="(date) => date.getTime() > Date.now()"
-          /></el-form-item>
+              :disabled-date="disableFutureDate"
+            />
+          </el-form-item>
           <el-form-item label="颜色"
             ><el-input v-model="form.color" maxlength="50" placeholder="选填"
           /></el-form-item>

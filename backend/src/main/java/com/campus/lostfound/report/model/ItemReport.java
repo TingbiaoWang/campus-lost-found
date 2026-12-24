@@ -15,6 +15,7 @@ public record ItemReport(
         long locationId,
         String locationName,
         LocalDateTime occurredAt,
+        LocalDateTime occurredAtStart,
         String color,
         String brand,
         String description,
@@ -23,6 +24,10 @@ public record ItemReport(
         String reviewReason,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {
+    public LocalDateTime earliestOccurrence() {
+        return occurredAtStart == null ? occurredAt : occurredAtStart;
+    }
+
     public ReportView view(boolean canViewPrivate, List<Long> photos) {
         return new ReportView(
                 id,
@@ -35,6 +40,7 @@ public record ItemReport(
                 locationId,
                 locationName,
                 occurredAt,
+                occurredAtStart,
                 color,
                 brand,
                 description,

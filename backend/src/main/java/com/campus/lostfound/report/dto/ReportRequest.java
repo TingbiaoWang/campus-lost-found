@@ -11,6 +11,7 @@ public record ReportRequest(
         @NotNull(message = "请选择物品类别") Long categoryId,
         @NotNull(message = "请选择校园地点") Long locationId,
         @NotNull(message = "请选择发生时间") LocalDateTime occurredAt,
+        LocalDateTime occurredAtStart,
         @Size(max = 50) String color,
         @Size(max = 100) String brand,
         @NotBlank(message = "请输入物品描述") @Size(max = 2000) String description,

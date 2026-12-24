@@ -23,7 +23,7 @@ public class MatchingRefreshJob {
     public void refreshPublished() {
         for (Long id : reports.publishedLostReportIds()) {
             try {
-                matching.refresh(id);
+                matching.refreshLost(id);
             } catch (RuntimeException e) {
                 log.warn("Matching refresh failed for report {}", id, e);
             }

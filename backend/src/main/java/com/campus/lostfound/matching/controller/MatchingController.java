@@ -2,8 +2,8 @@ package com.campus.lostfound.matching.controller;
 
 import com.campus.lostfound.matching.dto.CategoryRuleView;
 import com.campus.lostfound.matching.dto.MatchingRule;
+import com.campus.lostfound.matching.service.MatchingRefreshService;
 import com.campus.lostfound.matching.service.MatchingService;
-import com.campus.lostfound.report.repository.ReportRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.security.core.Authentication;
@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 public class MatchingController {
     private final MatchingService matching;
-    private final ReportRepository reports;
+    private final MatchingRefreshService refresh;
 
-    public MatchingController(MatchingService matching, ReportRepository reports) {
+    public MatchingController(MatchingService matching, MatchingRefreshService refresh) {
         this.matching = matching;
-        this.reports = reports;
+        this.refresh = refresh;
     }
 
     @GetMapping("/api/matches")
@@ -29,7 +29,7 @@ public class MatchingController {
 
     @PostMapping("/api/matches/refresh")
     public void refresh(Authentication auth) {
-        for (Long id : reports.publishedReportIds((Long) auth.getPrincipal())) matching.refresh(id);
+        refresh.refreshOwned((Long) auth.getPrincipal());
     }
 
     @GetMapping("/api/admin/matching-rules")

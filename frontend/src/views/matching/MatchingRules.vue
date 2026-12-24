@@ -16,6 +16,14 @@ const columns = [
   ['colorWeight', '颜色'],
   ['textWeight', '名称与描述'],
 ]
+const parameters = [
+  ['thresholdScore', '候选展示阈值', 1, 100],
+  ['timeDecayHours', '时间衰减参数（小时）', 1, 168],
+  ['priorityThreshold', '重点提醒阈值', 1, 100],
+  ['minPriorityCoverage', '最低有效权重（%）', 50, 100],
+  ['minTextScore', '最低文本分数', 1, 100],
+  ['minScoreGap', '领先次名分差', 1, 100],
+]
 const weightTotal = computed(() =>
   columns.reduce((sum, [key]) => sum + (form.value?.[key] || 0), 0),
 )
@@ -40,8 +48,17 @@ async function save() {
     ElMessage.warning('各项权重之和必须为100')
     return
   }
-  if (!form.value.thresholdScore) {
-    ElMessage.warning('请填写推荐阈值')
+  if (
+    parameters.some(
+      ([key, , min, max]) =>
+        !Number.isInteger(form.value[key]) || form.value[key] < min || form.value[key] > max,
+    )
+  ) {
+    ElMessage.warning('请填写有效的策略参数')
+    return
+  }
+  if (form.value.priorityThreshold < form.value.thresholdScore) {
+    ElMessage.warning('重点提醒阈值不能低于展示阈值')
     return
   }
   saving.value = true
@@ -64,7 +81,7 @@ onMounted(load)
     <div class="page-heading">
       <div>
         <h1>匹配策略</h1>
-        <p>按物品类别设置各特征权重与推荐阈值。</p>
+        <p>按类别设置特征权重、时间可靠性及重点提醒条件。</p>
       </div>
     </div>
     <section class="surface">
@@ -77,7 +94,8 @@ onMounted(load)
           :label="label"
           min-width="105"
         />
-        <el-table-column prop="rule.thresholdScore" label="推荐阈值" min-width="95" />
+        <el-table-column prop="rule.thresholdScore" label="展示阈值" min-width="95" />
+        <el-table-column prop="rule.priorityThreshold" label="重点阈值" min-width="95" />
         <el-table-column label="版本" width="85"
           ><template #default="{ row }">{{ row.rule.version || '默认' }}</template></el-table-column
         >
@@ -91,10 +109,10 @@ onMounted(load)
     <el-dialog
       v-model="dialog"
       :title="'匹配策略 · ' + (selected?.categoryName || '')"
-      width="500px"
+      width="min(540px, 94vw)"
       destroy-on-close
     >
-      <el-form v-if="form" label-width="110px">
+      <el-form v-if="form" label-width="166px">
         <el-form-item v-for="[key, label] in columns" :key="key" :label="label"
           ><el-input-number v-model="form[key]" :min="0" :max="100" :precision="0"
         /></el-form-item>
@@ -103,8 +121,8 @@ onMounted(load)
             >{{ weightTotal }} / 100</el-tag
           ></el-form-item
         >
-        <el-form-item label="推荐阈值"
-          ><el-input-number v-model="form.thresholdScore" :min="1" :max="100" :precision="0"
+        <el-form-item v-for="[key, label, min, max] in parameters" :key="key" :label="label"
+          ><el-input-number v-model="form[key]" :min="min" :max="max" :precision="0"
         /></el-form-item>
       </el-form>
       <template #footer

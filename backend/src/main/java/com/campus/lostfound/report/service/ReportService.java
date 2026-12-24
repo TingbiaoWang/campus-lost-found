@@ -6,6 +6,7 @@ import com.campus.lostfound.notification.service.NotificationService;
 import com.campus.lostfound.report.dto.*;
 import com.campus.lostfound.report.model.*;
 import com.campus.lostfound.report.repository.ReportRepository;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.HashSet;
@@ -185,6 +186,13 @@ public class ReportService {
         if (request.occurredAt()
                 .isAfter(LocalDateTime.now(ZoneId.of("Asia/Shanghai")).plusMinutes(5)))
             throw bad("发生时间不能晚于当前时间");
+        LocalDateTime start = request.occurredAtStart();
+        if (start != null) {
+            if (request.type() != ReportType.LOST) throw bad("拾物信息请填写实际拾获时间");
+            if (!start.isBefore(request.occurredAt())) throw bad("最早遗失时间必须早于最晚遗失时间");
+            if (Duration.between(start, request.occurredAt()).compareTo(Duration.ofDays(7)) > 0)
+                throw bad("遗失时间区间最长为7天");
+        }
     }
 
     private void checkPhotoCount(int retained, List<MultipartFile> files) {

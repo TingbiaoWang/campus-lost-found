@@ -1,23 +1,27 @@
 package com.campus.lostfound.matching.service;
 
 import com.campus.lostfound.matching.dto.*;
+import com.campus.lostfound.matching.model.RecommendationLevel;
 import com.campus.lostfound.matching.repository.MatchingRepository;
 import com.campus.lostfound.notification.service.NotificationService;
 import com.campus.lostfound.report.dto.DictionaryEntry;
 import com.campus.lostfound.report.model.*;
 import com.campus.lostfound.report.repository.ReportRepository;
 import com.campus.lostfound.report.service.DictionaryService;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MatchingService {
+    private static final int ALGORITHM_VERSION = 2;
     private final MatchingRepository matches;
     private final ReportRepository reports;
     private final DictionaryService dictionaries;
@@ -56,6 +60,8 @@ public class MatchingService {
         dictionaries.requireActive(categoryId, DictionaryType.CATEGORY);
         if (rule.totalWeight() != 100)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "各项权重之和必须为100");
+        if (rule.priorityThreshold() < rule.thresholdScore())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "重点提醒阈值不能低于展示阈值");
         matches.saveRule(categoryId, rule);
     }
 
@@ -63,43 +69,68 @@ public class MatchingService {
         matches.deactivate(reportId);
     }
 
-    @Transactional
-    public void refresh(long id) {
-        // Keep the source report unchanged while its candidates are scored.
-        ItemReport source = reports.lock(id).orElse(null);
-        if (source == null || source.status() != ReportStatus.PUBLISHED) return;
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void refreshLost(long id) {
+        // Every refresh direction locks the same lost report before ranking its full candidate set.
+        ItemReport lost = reports.lock(id).orElse(null);
+        if (lost == null
+                || lost.type() != ReportType.LOST
+                || lost.status() != ReportStatus.PUBLISHED) return;
         MatchingRule rule =
                 matches.rules()
                         .getOrDefault(
-                                source.categoryId(), MatchingRule.defaults(source.categoryName()));
+                                lost.categoryId(), MatchingRule.defaults(lost.categoryName()));
         Map<Long, DictionaryEntry> locations =
                 dictionaries.list(DictionaryType.LOCATION, true).stream()
                         .collect(Collectors.toMap(DictionaryEntry::id, Function.identity()));
-        for (ItemReport candidate : reports.matchCandidates(source)) {
-            ItemReport lost = source.type() == ReportType.LOST ? source : candidate;
-            ItemReport found = source.type() == ReportType.FOUND ? source : candidate;
-            var score = scorer.score(lost, found, rule, locations);
-            if (score.coverage() < 50 || score.total() < rule.thresholdScore()) {
-                matches.deactivatePair(lost.id(), found.id());
-                continue;
-            }
-            matches.saveMatch(lost.id(), found.id(), score, rule.version());
-            String key = "MATCH:" + lost.id() + ":" + found.id();
-            notifications.sendOnce(
-                    lost.ownerId(),
-                    "MATCH",
-                    "发现潜在匹配",
-                    "您的寻物信息“" + lost.title() + "”发现可能相关的拾物信息。",
-                    "/matches",
-                    key);
-            notifications.sendOnce(
-                    found.ownerId(),
-                    "MATCH",
-                    "发现潜在匹配",
-                    "您的拾物信息“" + found.title() + "”发现可能相关的寻物信息。",
-                    "/matches",
-                    key);
+        var foundReports = reports.foundCandidates(lost, MatchScorer.WINDOW_DAYS);
+        var foundById =
+                foundReports.stream()
+                        .collect(Collectors.toMap(ItemReport::id, Function.identity()));
+        var recommendations =
+                MatchRanking.rank(
+                        foundReports.stream()
+                                .map(
+                                        found ->
+                                                new MatchRanking.Candidate(
+                                                        found.id(),
+                                                        scorer.score(lost, found, rule, locations)))
+                                .toList(),
+                        rule);
+        var stale = new HashSet<>(matches.activeFoundIds(lost.id()));
+        for (var recommendation : recommendations) {
+            var candidate = recommendation.candidate();
+            ItemReport found = foundById.get(candidate.foundId());
+            stale.remove(found.id());
+            matches.saveMatch(
+                    lost.id(),
+                    found.id(),
+                    candidate.score(),
+                    recommendation.level(),
+                    recommendation.reason(),
+                    rule.version(),
+                    ALGORITHM_VERSION);
+            if (recommendation.level() == RecommendationLevel.PRIORITY) notifyMatch(lost, found);
         }
+        for (Long foundId : stale) matches.deactivatePair(lost.id(), foundId);
+    }
+
+    private void notifyMatch(ItemReport lost, ItemReport found) {
+        String key = "MATCH:" + lost.id() + ":" + found.id();
+        notifications.sendOnce(
+                lost.ownerId(),
+                "MATCH",
+                "发现重点候选",
+                "您的寻物信息“" + lost.title() + "”发现证据较充分的拾物线索，请核实。",
+                "/matches",
+                key);
+        notifications.sendOnce(
+                found.ownerId(),
+                "MATCH",
+                "发现重点候选",
+                "您的拾物信息“" + found.title() + "”发现证据较充分的寻物线索，请核实。",
+                "/matches",
+                key);
     }
 
     public record Page(List<MatchView> items, long total, int page, int size) {}
@@ -119,6 +150,9 @@ public class MatchingService {
                                             lost.view(false, reports.photoIds(lost.id())),
                                             found.view(false, reports.photoIds(found.id())),
                                             record.score(),
+                                            record.level(),
+                                            record.reason(),
+                                            record.algorithmVersion(),
                                             record.ruleVersion(),
                                             record.updatedAt());
                                 })

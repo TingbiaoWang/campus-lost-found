@@ -40,6 +40,7 @@ public class ReportRepository {
                 rs.getLong("location_id"),
                 rs.getString("location_name"),
                 rs.getObject("occurred_at", LocalDateTime.class),
+                rs.getObject("occurred_at_start", LocalDateTime.class),
                 rs.getString("color"),
                 rs.getString("brand"),
                 rs.getString("description"),
@@ -75,25 +76,32 @@ public class ReportRepository {
                 ownerId);
     }
 
-    public List<ItemReport> matchCandidates(ItemReport source) {
-        ReportType opposite = source.type() == ReportType.LOST ? ReportType.FOUND : ReportType.LOST;
-        LocalDateTime start =
-                source.type() == ReportType.LOST
-                        ? source.occurredAt()
-                        : source.occurredAt().minusDays(30);
-        LocalDateTime end =
-                source.type() == ReportType.LOST
-                        ? source.occurredAt().plusDays(30)
-                        : source.occurredAt();
+    public List<ItemReport> foundCandidates(ItemReport lost, int windowDays) {
         return jdbc.query(
                 SELECT
-                        + " WHERE r.status='PUBLISHED' AND r.type=? AND r.category_id=? AND r.owner_id<>? AND r.occurred_at BETWEEN ? AND ?",
+                        + """
+                         WHERE r.status='PUBLISHED' AND r.type='FOUND' AND r.category_id=?
+                         AND r.owner_id<>? AND r.occurred_at BETWEEN ? AND ?
+                        """,
                 this::map,
-                opposite.name(),
-                source.categoryId(),
-                source.ownerId(),
-                start,
-                end);
+                lost.categoryId(),
+                lost.ownerId(),
+                lost.earliestOccurrence(),
+                lost.occurredAt().plusDays(windowDays));
+    }
+
+    public List<Long> lostCandidates(ItemReport found, int windowDays) {
+        return jdbc.queryForList(
+                """
+                SELECT id FROM item_report
+                WHERE status='PUBLISHED' AND type='LOST' AND category_id=? AND owner_id<>?
+                AND occurred_at>=? AND COALESCE(occurred_at_start,occurred_at)<=?
+                """,
+                Long.class,
+                found.categoryId(),
+                found.ownerId(),
+                found.occurredAt().minusDays(windowDays),
+                found.occurredAt());
     }
 
     public record Results(List<ItemReport> items, long total) {}
@@ -146,7 +154,7 @@ public class ReportRepository {
             args.add(start);
         }
         if (end != null) {
-            where.append(" AND r.occurred_at<=?");
+            where.append(" AND COALESCE(r.occurred_at_start,r.occurred_at)<=?");
             args.add(end);
         }
         long total =
@@ -167,7 +175,11 @@ public class ReportRepository {
                 connection -> {
                     var ps =
                             connection.prepareStatement(
-                                    "INSERT INTO item_report(owner_id,type,title,category_id,location_id,occurred_at,color,brand,description,private_feature,status) VALUES(?,?,?,?,?,?,?,?,?,?,'PENDING')",
+                                    """
+                                    INSERT INTO item_report(owner_id,type,title,category_id,location_id,occurred_at,
+                                        occurred_at_start,color,brand,description,private_feature,status)
+                                    VALUES(?,?,?,?,?,?,?,?,?,?,?,'PENDING')
+                                    """,
                                     java.sql.Statement.RETURN_GENERATED_KEYS);
                     ps.setLong(1, ownerId);
                     ps.setString(2, body.type().name());
@@ -175,10 +187,11 @@ public class ReportRepository {
                     ps.setLong(4, body.categoryId());
                     ps.setLong(5, body.locationId());
                     ps.setObject(6, body.occurredAt());
-                    ps.setString(7, body.color());
-                    ps.setString(8, body.brand());
-                    ps.setString(9, body.description().strip());
-                    ps.setString(10, body.privateFeature());
+                    ps.setObject(7, body.occurredAtStart());
+                    ps.setString(8, body.color());
+                    ps.setString(9, body.brand());
+                    ps.setString(10, body.description().strip());
+                    ps.setString(11, body.privateFeature());
                     return ps;
                 },
                 key);
@@ -187,12 +200,17 @@ public class ReportRepository {
 
     public void update(long id, ReportRequest body) {
         jdbc.update(
-                "UPDATE item_report SET type=?,title=?,category_id=?,location_id=?,occurred_at=?,color=?,brand=?,description=?,private_feature=?,status='PENDING',review_reason=NULL WHERE id=?",
+                """
+                UPDATE item_report SET type=?,title=?,category_id=?,location_id=?,occurred_at=?,
+                    occurred_at_start=?,color=?,brand=?,description=?,private_feature=?,
+                    status='PENDING',review_reason=NULL WHERE id=?
+                """,
                 body.type().name(),
                 body.title().strip(),
                 body.categoryId(),
                 body.locationId(),
                 body.occurredAt(),
+                body.occurredAtStart(),
                 body.color(),
                 body.brand(),
                 body.description().strip(),

@@ -7,4 +7,6 @@ public record MatchScore(
         double time,
         Double color,
         double text,
-        double coverage) {}
+        double coverage,
+        double timeReliability,
+        long timeGapMinutes) {}
