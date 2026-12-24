@@ -25,6 +25,8 @@ const components = {
   '/admin/reviews': ReportManagement,
   '/admin/dictionaries': DictionaryManagement,
   '/admin/logs': ReportLogs,
+  '/admin/statistics': () => import('../views/statistics/AdminStatistics.vue'),
+  '/admin/archive': () => import('../views/report/ArchiveManagement.vue'),
   '/matches': () => import('../views/matching/MatchingRecommendations.vue'),
   '/admin/matching': () => import('../views/matching/MatchingRules.vue'),
   '/claims': () => import('../views/claim/ClaimList.vue'),

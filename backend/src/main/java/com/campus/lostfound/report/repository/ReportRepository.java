@@ -281,6 +281,17 @@ public class ReportRepository {
                 type == null ? null : type.name());
     }
 
+    public long countCompletedFound() {
+        return jdbc.queryForObject(
+                """
+                SELECT COUNT(*) FROM item_report r
+                WHERE r.type='FOUND' AND (r.status='COMPLETED' OR (r.status='ARCHIVED' AND EXISTS (
+                    SELECT 1 FROM report_status_log l WHERE l.report_id=r.id AND l.next_status='COMPLETED'
+                )))
+                """,
+                Long.class);
+    }
+
     public List<ReportLogView> logs(String query, int page, int size) {
         String term = "%" + query.strip() + "%";
         return jdbc.query(
