@@ -3,7 +3,8 @@ import { onUnmounted, reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Search, Location, CircleCheck, User, Lock } from '@element-plus/icons-vue'
-import { signIn } from '../stores/session'
+import { session, signIn } from '../stores/session'
+import { preferences } from '../stores/preferences'
 import { authApi } from '../api/auth'
 import BrandLogo from '../components/common/BrandLogo.vue'
 import { USERNAME_MAX_LENGTH, validateUsername } from '../utils/username'
@@ -92,13 +93,20 @@ async function submit() {
       form.verificationCode = ''
     } else {
       await signIn({ username, password: form.password })
-      const redirect =
+      const requestedPath =
         typeof route.query.redirect === 'string' &&
         route.query.redirect.startsWith('/') &&
-        !route.query.redirect.startsWith('//')
-          ? route.query.redirect
-          : '/home'
-      await router.replace(redirect)
+        !route.query.redirect.startsWith('//') &&
+        !route.query.redirect.includes('\\')
+          ? router.resolve(route.query.redirect)
+          : null
+      const destination =
+        requestedPath?.meta.title &&
+        !requestedPath.meta.public &&
+        (!requestedPath.meta.admin || session.user?.role === 'ADMIN')
+          ? requestedPath.fullPath
+          : preferences.startPage
+      await router.replace(destination)
     }
   } catch (e) {
     ElMessage.error(e.message)

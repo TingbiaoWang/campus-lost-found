@@ -4,6 +4,7 @@ import { ElMessage } from 'element-plus'
 import { Plus, Search, Refresh } from '@element-plus/icons-vue'
 import { usersApi } from '../api/users'
 import { session } from '../stores/session'
+import { tableSize } from '../stores/preferences'
 import { USERNAME_MAX_LENGTH, validateUsername } from '../utils/username'
 
 const query = ref('')
@@ -113,7 +114,7 @@ onMounted(load)
         >添加用户</el-button
       >
     </div>
-    <section class="surface users-surface">
+    <section class="surface data-surface">
       <div class="table-toolbar">
         <div class="search-tools">
           <el-input
@@ -128,7 +129,14 @@ onMounted(load)
         </div>
         <span class="muted">共 {{ total }} 名用户</span>
       </div>
-      <el-table v-loading="loading" :data="rows" stripe row-key="id" class="user-table">
+      <el-table
+        v-loading="loading"
+        :data="rows"
+        :size="tableSize"
+        stripe
+        row-key="id"
+        class="user-table"
+      >
         <el-table-column prop="id" label="ID" width="75" align="center" />
         <el-table-column label="用户" min-width="175"
           ><template #default="{ row }"

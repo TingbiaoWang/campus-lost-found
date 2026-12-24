@@ -9,13 +9,14 @@ import { locationOptions } from '../../config/reports'
 import ReportCard from '../../components/report/ReportCard.vue'
 import ReportDetail from '../../components/report/ReportDetail.vue'
 import ClaimApplyDialog from '../../components/claim/ClaimApplyDialog.vue'
+import PanelEmpty from '../../components/common/PanelEmpty.vue'
 import { session } from '../../stores/session'
 
 const route = useRoute()
 const router = useRouter()
 const type = computed(() => (route.path === '/lost' ? 'LOST' : 'FOUND'))
 const title = computed(() => (type.value === 'LOST' ? '寻物信息' : '拾物信息'))
-const filters = reactive({ query: '', categoryId: '', locationId: '', range: [] })
+const filters = reactive({ query: '', categoryId: '', locationId: '', start: null, end: null })
 const categories = ref([])
 const locations = ref([])
 const rows = ref([])
@@ -39,8 +40,8 @@ async function load() {
       query: filters.query,
       categoryId: filters.categoryId,
       locationId: filters.locationId,
-      start: filters.range?.[0],
-      end: filters.range?.[1],
+      start: filters.start,
+      end: filters.end,
       page: page.value,
       size,
     })
@@ -55,11 +56,15 @@ async function load() {
   }
 }
 function search() {
+  if (filters.start && filters.end && filters.start > filters.end) {
+    ElMessage.warning('开始时间不能晚于结束时间')
+    return
+  }
   page.value = 1
   load()
 }
 function reset() {
-  Object.assign(filters, { query: '', categoryId: '', locationId: '', range: [] })
+  Object.assign(filters, { query: '', categoryId: '', locationId: '', start: null, end: null })
   search()
 }
 async function openDetail(id) {
@@ -112,8 +117,8 @@ watch(type, () => {
       >
     </div>
     <section class="surface filter-panel">
-      <el-form inline @submit.prevent="search">
-        <el-form-item
+      <el-form class="browse-filters" @submit.prevent="search">
+        <el-form-item class="browse-query"
           ><el-input
             v-model="filters.query"
             placeholder="物品名称、品牌、描述"
@@ -137,15 +142,25 @@ watch(type, () => {
               :value="item.id"
               :label="item.label" /></el-select
         ></el-form-item>
-        <el-form-item
-          ><el-date-picker
-            v-model="filters.range"
-            type="datetimerange"
+        <el-form-item>
+          <el-date-picker
+            v-model="filters.start"
+            type="datetime"
             value-format="YYYY-MM-DDTHH:mm:ss"
-            start-placeholder="开始时间"
-            end-placeholder="结束时间"
-        /></el-form-item>
-        <el-form-item
+            placeholder="开始时间"
+            aria-label="开始时间"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-date-picker
+            v-model="filters.end"
+            type="datetime"
+            value-format="YYYY-MM-DDTHH:mm:ss"
+            placeholder="结束时间"
+            aria-label="结束时间"
+          />
+        </el-form-item>
+        <el-form-item class="browse-actions"
           ><el-button type="primary" native-type="submit">搜索</el-button
           ><el-button @click="reset">重置</el-button></el-form-item
         >
@@ -156,9 +171,14 @@ watch(type, () => {
       <div v-if="rows.length" class="report-grid">
         <ReportCard v-for="report in rows" :key="report.id" :report="report" @open="openDetail" />
       </div>
-      <section v-else class="surface"><el-empty description="暂无符合条件的物品信息" /></section>
+      <PanelEmpty
+        v-else-if="!loading"
+        :icon="Search"
+        title="暂无符合条件的物品信息"
+        description="试试更换关键词，或放宽类别、地点和时间条件。"
+      />
     </div>
-    <div class="pagination-bar">
+    <div v-if="total > size" class="pagination-bar">
       <el-pagination
         v-model:current-page="page"
         :page-size="size"
@@ -191,26 +211,53 @@ watch(type, () => {
 </template>
 
 <style scoped>
-.filter-panel {
-  padding-bottom: 4px;
-}
-.filter-panel :deep(.el-select) {
-  width: 176px;
+.browse-filters {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(145px, 1.45fr) repeat(2, minmax(90px, 0.9fr)) repeat(
+      2,
+      minmax(110px, 1fr)
+    ) auto;
+  gap: 10px;
 }
 .filter-panel :deep(.el-form-item) {
-  margin-right: 12px;
+  min-width: 0;
+  margin: 0;
+}
+.filter-panel :deep(.el-select),
+.filter-panel :deep(.el-date-editor) {
+  width: 100%;
+  min-width: 0;
+}
+.browse-actions :deep(.el-form-item__content) {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
 }
 .results-header {
   margin: 20px 0 12px;
   font-size: 14px;
-  color: #69778f;
+  color: var(--campus-muted);
 }
 .report-results {
-  min-height: 160px;
+  min-height: 94px;
 }
 .report-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+}
+@container workspace (max-width: 880px) {
+  .browse-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container workspace (max-width: 540px) {
+  .browse-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .browse-query,
+  .browse-actions {
+    grid-column: 1 / -1;
+  }
 }
 </style>

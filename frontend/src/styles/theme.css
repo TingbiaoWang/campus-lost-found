@@ -1,0 +1,120 @@
+:root,
+[data-palette='iris'] {
+  --campus-accent: #6754c3;
+  --campus-accent-start: #515cc6;
+  --campus-accent-end: #754aa1;
+}
+
+:root[data-theme='ocean'],
+[data-palette='ocean'] {
+  --campus-accent: #245da3;
+  --campus-accent-start: #2354a6;
+  --campus-accent-end: #236984;
+}
+
+:root[data-theme='jade'],
+[data-palette='jade'] {
+  --campus-accent: #146b57;
+  --campus-accent-start: #116450;
+  --campus-accent-end: #2c666d;
+}
+
+:root[data-theme='indigo'],
+[data-palette='indigo'] {
+  --campus-accent: #42499b;
+  --campus-accent-start: #38387d;
+  --campus-accent-end: #515db0;
+}
+
+:root[data-theme='forest'],
+[data-palette='forest'] {
+  --campus-accent: #326830;
+  --campus-accent-start: #295c3d;
+  --campus-accent-end: #506b25;
+}
+
+:root[data-theme='sunset'],
+[data-palette='sunset'] {
+  --campus-accent: #a4421e;
+  --campus-accent-start: #9a3929;
+  --campus-accent-end: #a55c19;
+}
+
+:root[data-theme='mocha'],
+[data-palette='mocha'] {
+  --campus-accent: #80533c;
+  --campus-accent-start: #6f493b;
+  --campus-accent-end: #856126;
+}
+
+:root[data-theme='rose'],
+[data-palette='rose'] {
+  --campus-accent: #a23560;
+  --campus-accent-start: #8f2b51;
+  --campus-accent-end: #a74252;
+}
+
+:root[data-theme='sakura'],
+[data-palette='sakura'] {
+  --campus-accent: #935184;
+  --campus-accent-start: #834887;
+  --campus-accent-end: #a34f73;
+}
+
+:root[data-theme='midnight'],
+[data-palette='midnight'] {
+  --campus-accent: #405466;
+  --campus-accent-start: #263847;
+  --campus-accent-end: #4b5570;
+}
+
+:root {
+  --campus-ink: #232b42;
+  --campus-muted: #606d84;
+  --campus-canvas: color-mix(in srgb, var(--campus-accent) 2%, #f6f8fc);
+  --campus-surface: #fff;
+  --campus-soft: color-mix(in srgb, var(--campus-accent) 3%, #fbfcfe);
+  --campus-border: color-mix(in srgb, var(--campus-accent) 6%, #e9edf4);
+  --campus-tint: color-mix(in srgb, var(--campus-accent) 7%, #fff);
+  --campus-gradient: linear-gradient(115deg, var(--campus-accent-start), var(--campus-accent-end));
+  --el-color-primary: var(--campus-accent);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--campus-accent) 80%, #000);
+  --el-color-primary-light-3: color-mix(in srgb, var(--campus-accent) 70%, #fff);
+  --el-color-primary-light-5: color-mix(in srgb, var(--campus-accent) 50%, #fff);
+  --el-color-primary-light-7: color-mix(in srgb, var(--campus-accent) 30%, #fff);
+  --el-color-primary-light-8: color-mix(in srgb, var(--campus-accent) 20%, #fff);
+  --el-color-primary-light-9: color-mix(in srgb, var(--campus-accent) 10%, #fff);
+}
+
+[data-sidebar] {
+  --sidebar-bg: #212b40;
+  --sidebar-border: #ffffff14;
+  --sidebar-text: #e0e5ef;
+  --sidebar-muted: #bac5da;
+  --sidebar-hover: #ffffff13;
+  --sidebar-selected: #fff;
+  --sidebar-selected-bg: var(--campus-accent);
+}
+
+[data-sidebar='light'] {
+  --sidebar-bg: #fff;
+  --sidebar-border: var(--campus-border);
+  --sidebar-text: var(--campus-ink);
+  --sidebar-muted: var(--campus-muted);
+  --sidebar-hover: var(--campus-soft);
+  --sidebar-selected: var(--campus-accent);
+  --sidebar-selected-bg: var(--campus-tint);
+}
+
+[data-sidebar='navy'] {
+  --sidebar-bg: #152e51;
+}
+
+[data-sidebar='plum'] {
+  --sidebar-bg: #36233f;
+  --sidebar-muted: #d2bddb;
+}
+
+[data-sidebar='theme'] {
+  --sidebar-bg: color-mix(in srgb, var(--campus-accent) 55%, #152131);
+}

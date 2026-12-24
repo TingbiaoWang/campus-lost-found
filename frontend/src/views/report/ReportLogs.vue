@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 import { reportsApi } from '../../api/reports'
+import { tableSize } from '../../stores/preferences'
 import { dateText } from '../../config/reports'
 import ReportStatusTag from '../../components/report/ReportStatusTag.vue'
 
@@ -46,7 +47,7 @@ onMounted(load)
         <p>查看物品发布、审核、修改及撤回的状态变化。</p>
       </div>
     </div>
-    <section class="surface">
+    <section class="surface data-surface">
       <el-form inline @submit.prevent="search">
         <el-form-item
           ><el-input
@@ -58,7 +59,7 @@ onMounted(load)
         /></el-form-item>
         <el-form-item><el-button type="primary" native-type="submit">搜索</el-button></el-form-item>
       </el-form>
-      <el-table v-loading="loading" :data="rows" stripe row-key="id">
+      <el-table v-loading="loading" :data="rows" :size="tableSize" stripe row-key="id">
         <el-table-column prop="title" label="物品" min-width="160" />
         <el-table-column prop="actorName" label="操作人" min-width="110" />
         <el-table-column label="原状态" width="120"

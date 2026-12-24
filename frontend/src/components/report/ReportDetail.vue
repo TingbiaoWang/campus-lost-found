@@ -31,14 +31,32 @@ const open = defineModel({ type: Boolean, default: false })
             preview-teleported
           />
         </div>
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="物品类别">{{ report.categoryName }}</el-descriptions-item>
-          <el-descriptions-item label="发生地点">{{ report.locationName }}</el-descriptions-item>
-          <el-descriptions-item label="发生时间">{{ reportTimeText(report) }}</el-descriptions-item>
-          <el-descriptions-item label="发布者">{{ report.ownerName }}</el-descriptions-item>
-          <el-descriptions-item label="颜色">{{ report.color || '—' }}</el-descriptions-item>
-          <el-descriptions-item label="品牌型号">{{ report.brand || '—' }}</el-descriptions-item>
-        </el-descriptions>
+        <dl class="detail-facts">
+          <div>
+            <dt>物品类别</dt>
+            <dd>{{ report.categoryName }}</dd>
+          </div>
+          <div>
+            <dt>发生地点</dt>
+            <dd>{{ report.locationName }}</dd>
+          </div>
+          <div>
+            <dt>发生时间</dt>
+            <dd>{{ reportTimeText(report) }}</dd>
+          </div>
+          <div>
+            <dt>发布者</dt>
+            <dd>{{ report.ownerName }}</dd>
+          </div>
+          <div>
+            <dt>颜色</dt>
+            <dd>{{ report.color || '—' }}</dd>
+          </div>
+          <div>
+            <dt>品牌型号</dt>
+            <dd>{{ report.brand || '—' }}</dd>
+          </div>
+        </dl>
         <h3>物品描述</h3>
         <p class="description">{{ report.description }}</p>
         <template v-if="report.privateFeature"
@@ -86,7 +104,29 @@ const open = defineModel({ type: Boolean, default: false })
   width: 114px;
   height: 114px;
   border-radius: 8px;
-  background: #f0f2f8;
+  background: var(--campus-soft);
+}
+.detail-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.detail-facts div {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--campus-soft);
+}
+.detail-facts dt {
+  color: var(--campus-muted);
+  font-size: 12px;
+}
+.detail-facts dd {
+  margin: 4px 0 0;
+  color: var(--campus-ink);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 h3 {
   margin: 20px 0 8px;
@@ -96,7 +136,7 @@ h3 {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.8;
-  color: #4f5e76;
+  color: var(--campus-muted);
   margin-bottom: 14px;
 }
 </style>

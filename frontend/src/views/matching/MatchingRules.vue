@@ -2,6 +2,7 @@
 import { onMounted, ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { matchingApi } from '../../api/matching'
+import { tableSize } from '../../stores/preferences'
 
 const rows = ref([])
 const loading = ref(false)
@@ -84,8 +85,8 @@ onMounted(load)
         <p>按类别设置特征权重、时间可靠性及重点提醒条件。</p>
       </div>
     </div>
-    <section class="surface">
-      <el-table v-loading="loading" :data="rows" stripe row-key="categoryId">
+    <section class="surface data-surface">
+      <el-table v-loading="loading" :data="rows" :size="tableSize" stripe row-key="categoryId">
         <el-table-column prop="categoryName" label="物品类别" min-width="130" />
         <el-table-column
           v-for="[key, label] in columns"

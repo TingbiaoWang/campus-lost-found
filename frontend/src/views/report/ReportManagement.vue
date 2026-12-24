@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Search } from '@element-plus/icons-vue'
 import { reportsApi, photoUrl } from '../../api/reports'
+import { tableSize } from '../../stores/preferences'
 import { dateText, reportStatuses, reportTypes } from '../../config/reports'
 import ReportStatusTag from '../../components/report/ReportStatusTag.vue'
 import ReportDetail from '../../components/report/ReportDetail.vue'
@@ -140,8 +141,8 @@ onMounted(load)
         >发布信息</el-button
       >
     </div>
-    <section class="surface">
-      <el-form inline class="filter-panel" @submit.prevent="search">
+    <section class="surface data-surface">
+      <el-form class="data-filters" @submit.prevent="search">
         <el-form-item
           ><el-input
             v-model="filters.query"
@@ -166,12 +167,12 @@ onMounted(load)
               :label="item.label"
               :value="key" /></el-select
         ></el-form-item>
-        <el-form-item
+        <el-form-item class="data-filter-actions"
           ><el-button type="primary" native-type="submit">搜索</el-button
           ><el-button @click="reset">重置</el-button></el-form-item
         >
       </el-form>
-      <el-table v-loading="loading" :data="rows" stripe row-key="id">
+      <el-table v-loading="loading" :data="rows" :size="tableSize" stripe row-key="id">
         <el-table-column label="物品" min-width="220"
           ><template #default="{ row }"
             ><div class="item-cell">
@@ -243,9 +244,6 @@ onMounted(load)
 </template>
 
 <style scoped>
-.filter-panel :deep(.el-select) {
-  width: 150px;
-}
 .item-cell {
   display: flex;
   align-items: center;
@@ -259,6 +257,11 @@ onMounted(load)
   border-radius: 7px;
   object-fit: cover;
   background: #f0f2f8;
+}
+.el-table--small .item-cell img,
+.el-table--small .item-no-photo {
+  width: 32px;
+  height: 32px;
 }
 .item-no-photo {
   display: grid;

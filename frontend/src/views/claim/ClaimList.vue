@@ -6,6 +6,7 @@ import { claimsApi } from '../../api/claims'
 import { claimStatuses } from '../../config/claims'
 import { dateText } from '../../config/reports'
 import { session } from '../../stores/session'
+import { tableSize } from '../../stores/preferences'
 import ClaimDetail from '../../components/claim/ClaimDetail.vue'
 
 const route = useRoute()
@@ -14,7 +15,10 @@ const rows = ref([])
 const page = ref(1)
 const size = ref(10)
 const total = ref(0)
-const status = ref('')
+const queryStatus = route.query.status
+const status = ref(
+  typeof queryStatus === 'string' && Object.hasOwn(claimStatuses, queryStatus) ? queryStatus : '',
+)
 const loading = ref(false)
 const detailOpen = ref(false)
 const claimId = ref(null)
@@ -66,8 +70,8 @@ onMounted(() => {
         </p>
       </div>
     </div>
-    <section class="surface">
-      <el-form v-if="!admin" inline>
+    <section class="surface data-surface">
+      <el-form v-if="!admin" inline class="data-filters">
         <el-form-item label="申请状态"
           ><el-select
             v-model="status"
@@ -82,7 +86,7 @@ onMounted(() => {
               :value="key" /></el-select
         ></el-form-item>
       </el-form>
-      <el-table v-loading="loading" :data="rows" stripe row-key="id">
+      <el-table v-loading="loading" :data="rows" :size="tableSize" stripe row-key="id">
         <el-table-column prop="foundTitle" label="物品" min-width="160" />
         <el-table-column v-if="!admin" label="我的角色" width="110"
           ><template #default="{ row }">{{
