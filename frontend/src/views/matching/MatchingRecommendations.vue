@@ -7,6 +7,7 @@ import { matchingApi } from '../../api/matching'
 import { session } from '../../stores/session'
 import ReportDetail from '../../components/report/ReportDetail.vue'
 import ClaimApplyDialog from '../../components/claim/ClaimApplyDialog.vue'
+import MatchEvidence from '../../components/matching/MatchEvidence.vue'
 
 const router = useRouter()
 const rows = ref([])
@@ -21,13 +22,6 @@ const applying = ref(false)
 const selectedMatch = ref(null)
 let sequence = 0
 
-const details = [
-  ['category', '类别'],
-  ['location', '地点'],
-  ['time', '时间'],
-  ['color', '颜色'],
-  ['text', '名称与描述'],
-]
 async function load() {
   const id = ++sequence
   loading.value = true
@@ -84,7 +78,11 @@ onMounted(load)
           <div>
             <el-tag type="primary" round
               >匹配度 {{ Number(match.score.total).toFixed(1) }} 分</el-tag
-            ><span class="coverage">有效特征权重 {{ match.score.coverage }}%</span>
+            >
+            <el-tag :type="match.level === 'PRIORITY' ? 'success' : 'info'" round>
+              {{ match.level === 'PRIORITY' ? '重点候选' : '相似候选' }}
+            </el-tag>
+            <span class="coverage">有效证据权重 {{ match.score.coverage }}%</span>
           </div>
           <el-button
             v-if="match.lost.ownerId === session.user?.id"
@@ -103,14 +101,7 @@ onMounted(load)
             ><small>{{ match.found.categoryName }} · {{ match.found.locationName }}</small>
           </button>
         </div>
-        <div class="score-details">
-          <div v-for="[key, label] in details" :key="key">
-            <span>{{ label }}</span
-            ><strong>{{
-              match.score[key] == null ? '未填写' : Number(match.score[key]).toFixed(0) + ' 分'
-            }}</strong>
-          </div>
-        </div>
+        <MatchEvidence :match="match" />
       </section>
       <section v-if="!rows.length && !loading" class="surface">
         <el-empty description="暂无符合条件的匹配。发布的信息通过审核后会自动参与匹配。" />
@@ -150,9 +141,14 @@ onMounted(load)
   margin-bottom: 16px;
 }
 .coverage {
-  margin-left: 12px;
   font-size: 13px;
   color: #717d94;
+}
+.match-heading > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .match-pair {
   display: grid;
@@ -179,18 +175,6 @@ onMounted(load)
 .match-pair button small {
   font-size: 12px;
   color: #718096;
-}
-.score-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 20px;
-  margin-top: 14px;
-  font-size: 13px;
-  color: #718096;
-}
-.score-details strong {
-  margin-left: 6px;
-  color: #35435d;
 }
 @media (max-width: 600px) {
   .match-pair {

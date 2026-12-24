@@ -16,6 +16,7 @@ public record ReportView(
         long locationId,
         String locationName,
         LocalDateTime occurredAt,
+        LocalDateTime occurredAtStart,
         String color,
         String brand,
         String description,

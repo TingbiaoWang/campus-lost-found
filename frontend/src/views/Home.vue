@@ -17,7 +17,7 @@ import { usersApi } from '../api/users'
 import { systemApi } from '../api/system'
 import { reportsApi } from '../api/reports'
 import { matchingApi } from '../api/matching'
-import { dateText, reportTypes } from '../config/reports'
+import { reportTimeText, reportTypes } from '../config/reports'
 
 const router = useRouter()
 const connection = ref('检测中')
@@ -168,7 +168,7 @@ onMounted(async () => {
         >
         <el-table-column prop="locationName" label="地点" min-width="120" />
         <el-table-column label="发生时间" min-width="150"
-          ><template #default="{ row }">{{ dateText(row.occurredAt) }}</template></el-table-column
+          ><template #default="{ row }">{{ reportTimeText(row) }}</template></el-table-column
         >
       </el-table>
       <el-empty

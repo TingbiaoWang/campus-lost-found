@@ -14,25 +14,47 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class MatchScorer {
+    public static final int WINDOW_DAYS = 30;
+    private static final double WINDOW_MINUTES = WINDOW_DAYS * 24.0 * 60;
+
     public MatchScore score(
             ItemReport lost,
             ItemReport found,
             MatchingRule rule,
             Map<Long, DictionaryEntry> locations) {
+        return score(lost, found, rule, locations, true);
+    }
+
+    public MatchScore score(
+            ItemReport lost,
+            ItemReport found,
+            MatchingRule rule,
+            Map<Long, DictionaryEntry> locations,
+            boolean useTimeReliability) {
         double category = lost.categoryId() == found.categoryId() ? 100 : 0;
         double location = locationSimilarity(lost.locationId(), found.locationId(), locations);
-        long minutes = Duration.between(lost.occurredAt(), found.occurredAt()).toMinutes();
-        double time = Math.max(0, 100 * (1 - minutes / (30.0 * 24 * 60)));
+        long minutes =
+                Math.max(0, Duration.between(lost.occurredAt(), found.occurredAt()).toMinutes());
+        double time = Math.max(0, 100 * (1 - minutes / WINDOW_MINUTES));
+        double widthHours =
+                Duration.between(lost.earliestOccurrence(), lost.occurredAt()).toSeconds() / 3600.0;
+        double timeReliability =
+                useTimeReliability ? 1 / (1 + widthHours / rule.timeDecayHours()) : 1;
+        double timeWeight = timeReliability * rule.timeWeight();
         Double color = optionalSimilarity(lost.color(), found.color());
         double text =
                 similarity(
                         lost.title() + " " + safe(lost.brand()) + " " + lost.description(),
                         found.title() + " " + safe(found.brand()) + " " + found.description());
-        int knownWeight = rule.totalWeight() - (color == null ? rule.colorWeight() : 0);
+        double knownWeight =
+                rule.totalWeight()
+                        - rule.timeWeight()
+                        + timeWeight
+                        - (color == null ? rule.colorWeight() : 0);
         double sum =
                 category * rule.categoryWeight()
                         + location * rule.locationWeight()
-                        + time * rule.timeWeight()
+                        + time * timeWeight
                         + text * rule.textWeight()
                         + (color == null ? 0 : color * rule.colorWeight());
         double total = knownWeight == 0 ? 0 : sum / knownWeight;
@@ -43,7 +65,9 @@ public class MatchScorer {
                 round(time),
                 color == null ? null : round(color),
                 round(text),
-                knownWeight);
+                round(100 * knownWeight / rule.totalWeight()),
+                timeReliability,
+                minutes);
     }
 
     private double locationSimilarity(long left, long right, Map<Long, DictionaryEntry> locations) {

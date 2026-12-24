@@ -17,6 +17,11 @@ export function dateText(value) {
   return value ? String(value).replace('T', ' ').slice(0, 16) : '—'
 }
 
+export function reportTimeText(report) {
+  const end = dateText(report.occurredAt)
+  return report.occurredAtStart ? `${dateText(report.occurredAtStart)} 至 ${end}（估计）` : end
+}
+
 export function locationOptions(entries) {
   const byId = new Map(entries.map((entry) => [entry.id, entry]))
   return entries.map((entry) => {

@@ -1,7 +1,7 @@
 <script setup>
 import { Box } from '@element-plus/icons-vue'
 import { photoUrl } from '../../api/reports'
-import { dateText, reportTypes } from '../../config/reports'
+import { reportTimeText, reportTypes } from '../../config/reports'
 
 defineProps({ report: { type: Object, required: true } })
 defineEmits(['open'])
@@ -33,7 +33,7 @@ defineEmits(['open'])
         <span>{{ report.categoryName }}</span
         ><span>{{ report.locationName }}</span>
       </div>
-      <p class="report-time">{{ dateText(report.occurredAt) }}</p>
+      <p class="report-time">{{ reportTimeText(report) }}</p>
     </div>
   </button>
 </template>

@@ -1,5 +1,5 @@
 <script setup>
-import { dateText, reportTypes } from '../../config/reports'
+import { reportTimeText, reportTypes } from '../../config/reports'
 import { photoUrl } from '../../api/reports'
 import ReportStatusTag from './ReportStatusTag.vue'
 
@@ -34,9 +34,7 @@ const open = defineModel({ type: Boolean, default: false })
         <el-descriptions :column="2" border>
           <el-descriptions-item label="物品类别">{{ report.categoryName }}</el-descriptions-item>
           <el-descriptions-item label="发生地点">{{ report.locationName }}</el-descriptions-item>
-          <el-descriptions-item label="发生时间">{{
-            dateText(report.occurredAt)
-          }}</el-descriptions-item>
+          <el-descriptions-item label="发生时间">{{ reportTimeText(report) }}</el-descriptions-item>
           <el-descriptions-item label="发布者">{{ report.ownerName }}</el-descriptions-item>
           <el-descriptions-item label="颜色">{{ report.color || '—' }}</el-descriptions-item>
           <el-descriptions-item label="品牌型号">{{ report.brand || '—' }}</el-descriptions-item>
